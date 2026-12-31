@@ -2,6 +2,7 @@ import { Variable } from "astal";
 import { bind } from "astal/binding";
 import Hyprland from "gi://AstalHyprland";
 import { Gtk } from "astal/gtk3";
+import { hyprlandSynced } from "src/core/hyprlandsync";
 import { toSubscript } from "src/core/symbols";
 import { Optional } from "src/core/matcher/optional";
 import { EagerPoll } from "./common/variable";
@@ -34,7 +35,7 @@ export function workspaceClass(
 // Todo: make more pieces static
 export function Workspaces() {
     const v = Variable.derive(
-        [bind(hypr, "workspaces"), bind(hypr, "focusedWorkspace"), bind(hypr, "monitors")],
+        [bind(hypr, "workspaces"), bind(hypr, "focusedWorkspace"), bind(hypr, "monitors"), bind(hyprlandSynced)],
         (workspaces, focused, monitors) => {
             const filtered = workspaces.filter(ws => !(ws.id >= -99 && ws.id <= -2) && !ws.name.startsWith("special:")); // filter out special workspaces
 
@@ -90,7 +91,7 @@ export function Workspaces() {
     );
     const scrollV = new Variable<Optional<Gtk.ScrolledWindow>>(Optional.none());
 
-    EagerPoll.create(41, async () => {
+    const resizePoller = EagerPoll.create(41, async () => {
         scrollV.get().apply(scroll => {
             if (targetW.get() === scroll.get_allocated_width()) {
                 return;
@@ -99,6 +100,13 @@ export function Workspaces() {
             scroll.set_size_request(targetW.get(), scroll.get_allocated_height());
             scroll.queue_resize();
         });
+    });
+
+    content.connect("destroy", () => {
+        resizePoller.stopPoll();
+        scrollV.set(Optional.none());
+        v.drop();
+        targetW.drop();
     });
 
     content.connect_after("size-allocate", () => {

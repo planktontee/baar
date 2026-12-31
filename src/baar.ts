@@ -37,6 +37,7 @@ export class Baar {
         });
 
         const monitorManager = MonitorManager.instance();
+        monitorManager.registerEvents(Bar);
         await monitorManager.applyOnAllMononitor(Bar).then(monitorLayerOptional => {
             if (monitorLayerOptional.isNone()) {
                 Baar.handleExit(false, "Failed bootstrapping monitors");

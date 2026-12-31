@@ -54,7 +54,7 @@ export default async function Bar(hybridMonitor: HybridMonitor): Promise<JSX.Ele
     const taskbarV = new Variable<Optional<Gtk.ScrolledWindow>>(Optional.none());
 
     // roughly 24fps
-    EagerPoll.create(41, async () => {
+    const resizePoller = EagerPoll.create(41, async () => {
         taskbarV.get().apply((taskbar) => {
             if (!enableResize.get() || activeX.get() === taskbar.get_allocated_width()) {
                 return GLib.SOURCE_CONTINUE;
@@ -84,6 +84,11 @@ export default async function Bar(hybridMonitor: HybridMonitor): Promise<JSX.Ele
             exclusivity={Astal.Exclusivity.EXCLUSIVE}
             layer={Astal.Layer.BOTTOM}
             anchor={TOP | LEFT | RIGHT}
+            onDestroy={() => {
+                resizePoller.stopPoll();
+                pollerEnableResize.stopPoll();
+                taskbarV.set(Optional.none());
+            }}
             setup={self => {
                 taskbarV.set(Optional.some(getTaskBar(self)));
 

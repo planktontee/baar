@@ -27,19 +27,26 @@ export class MonitorKey {
         return `${manufacturer}-${model}-${width}.${height}`;
     }
 
-    public static mapGdkMonitor(gdkMonitor: Gdk.Monitor): HybridMonitor {
+    public static findHyprlandMonitor(gdkMonitor: Gdk.Monitor): Optional<AstalHyprland.Monitor> {
         const keyForGdkMonitor = this.keyForGdkMonitor(gdkMonitor);
-        const hyprlandMonitors = MonitorKey.hyprlandService.get_monitors();
 
-        let hyprlandMonitor: AstalHyprland.Monitor | undefined = hyprlandMonitors.find(
-            monitor => this.keyForHyprlandMonitor(monitor) === keyForGdkMonitor
+        return Optional.from(
+            MonitorKey.hyprlandService
+                .get_monitors()
+                .find(monitor => this.keyForHyprlandMonitor(monitor) === keyForGdkMonitor)
         );
+    }
 
-        if (hyprlandMonitor === undefined) {
+    public static mapGdkMonitor(gdkMonitor: Gdk.Monitor): HybridMonitor {
+        const hyprlandMonitor = this.findHyprlandMonitor(gdkMonitor);
+
+        if (hyprlandMonitor.isNone()) {
+            const keyForGdkMonitor = this.keyForGdkMonitor(gdkMonitor);
+            const hyprlandMonitors = MonitorKey.hyprlandService.get_monitors();
             MonitorKey.logger.warn(`Could not map GDK Monitor ${keyForGdkMonitor} to any Hyprland monitor ${JSON.stringify(hyprlandMonitors.map(monitor => this.keyForHyprlandMonitor(monitor)))}`);
         }
 
-        return new HybridMonitor(gdkMonitor, Optional.from(hyprlandMonitor));
+        return new HybridMonitor(gdkMonitor, hyprlandMonitor);
     }
 
     public static async monitorMappings(): Promise<HybridMonitor[]> {

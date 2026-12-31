@@ -1,8 +1,9 @@
 import { bind, GLib, Variable } from "astal";
 import Hyprland from "gi://AstalHyprland";
 import AstalHyprland from "gi://AstalHyprland?version=0.1";
-import { HybridMonitor } from "src/core/monitor";
+import { HybridMonitor, MonitorKey } from "src/core/monitor";
 import { Astal, Gtk } from "astal/gtk3";
+import { hyprlandSynced } from "src/core/hyprlandsync";
 import { toSubscript } from "src/core/symbols";
 import { attachHorizontalScroll, followFocusedClass } from "./common/scroll";
 import { SymbolConfig } from "src/core/config/symbolconfig";
@@ -129,6 +130,7 @@ export const TaskBar = (props: TaskBarProps): JSX.Element => {
             bind(hyprlandService, "workspaces"),
             bind(hyprlandService, "focusedWorkspace"),
             bind(hyprlandService, "focusedMonitor"),
+            bind(hyprlandSynced),
             bind(focusedClinetMonitor),
             bind(focusedCoordinates),
             bind(replacerReloaded),
@@ -136,10 +138,12 @@ export const TaskBar = (props: TaskBarProps): JSX.Element => {
             bind(configReloaded),
         ],
         (clients, focusedClient, ...argv: any[]) => {
+            const hyprlandMonitor = MonitorKey.findHyprlandMonitor(props.hybridMonitor.gdkMonitor).get();
+
             return clients
                 .filter(
                     client =>
-                        client.monitor === props.hybridMonitor.hyprlandMonitor.get() &&
+                        client.monitor === hyprlandMonitor &&
                         client.workspace.id > 0 &&
                         client.workspace.id > -1
                     // && activeWorkspaces(monitors).includes(client.workspace)
@@ -198,7 +202,14 @@ export const TaskBar = (props: TaskBarProps): JSX.Element => {
     );
 
     const content = (
-        <box className="taskbox" orientation={Gtk.Orientation.HORIZONTAL}>
+        <box
+            className="taskbox"
+            orientation={Gtk.Orientation.HORIZONTAL}
+            onDestroy={() => {
+                clientPoller.stopPoll();
+                v.drop();
+            }}
+        >
             {bind(v)}
         </box>
     ) as Gtk.Box;
