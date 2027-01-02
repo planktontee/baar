@@ -4,7 +4,6 @@ import { EagerPoll } from "../common/variable";
 import { Poller } from "./poller";
 import { Optional } from "src/core/matcher/optional";
 import { ConfigManager } from "src/core/config/configmanager";
-import { DefaultKVConfigValues } from "src/core/config/kvconfig";
 import { readNumber, readString } from "src/core/files";
 import { Asyncify } from "src/core/async/helper";
 
@@ -60,10 +59,7 @@ export class PowerPoller implements Poller<PowerStats> {
     }
 
     public async stats(): Promise<PowerStats> {
-        const showPower = ConfigManager.instace()
-            .config.get()
-            .apply(c => c.showPower)
-            .getOr(DefaultKVConfigValues.SHOW_POWER);
+        const { showPower } = ConfigManager.instace().settings();
         if (!showPower) return {};
 
         const [optStatus, optCapacity, optChargeNow, optChargeFull, optCurrentNow] = await Promise.all([

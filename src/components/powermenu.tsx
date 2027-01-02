@@ -5,7 +5,6 @@ import { wrapIO } from "src/core/matcher/base";
 import { Menu, MenuItem } from "./common/astalified";
 import { MouseEvents } from "./common/events";
 import { ConfigManager } from "src/core/config/configmanager";
-import { DefaultKVConfigValues, POWER_MENU_LOGINCTL } from "src/core/config/kvconfig";
 
 export const PowerMenuButton = (): JSX.Element => {
     const logger = Logger.get(PowerMenuButton);
@@ -30,9 +29,7 @@ export const PowerMenuButton = (): JSX.Element => {
                 className="power-menu-item"
                 label="󰜉 Reboot"
                 onButtonPressEvent={MouseEvents.onPrimaryHandler(() => {
-                    const powerManager = ConfigManager.instace().config.get()
-                        .apply(c => c.powerManager)
-                        .getOr(DefaultKVConfigValues.POWER_MANAGER);
+                    const { powerManager } = ConfigManager.instace().settings();
                     wrapIO(logger, execAsync(`${powerManager} reboot`), "Failed reboot")
                 })}
             />
@@ -40,9 +37,7 @@ export const PowerMenuButton = (): JSX.Element => {
                 className="power-menu-item"
                 label="󰐥 Power off"
                 onButtonPressEvent={MouseEvents.onPrimaryHandler(() => {
-                    const powerManager = ConfigManager.instace().config.get()
-                        .apply(c => c.powerManager)
-                        .getOr(DefaultKVConfigValues.POWER_MANAGER);
+                    const { powerManager } = ConfigManager.instace().settings();
                     wrapIO(logger, execAsync(`${powerManager} poweroff`), "Failed poweroff")
                 })}
             />

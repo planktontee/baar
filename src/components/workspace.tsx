@@ -7,7 +7,6 @@ import { toSubscript } from "src/core/symbols";
 import { Optional } from "src/core/matcher/optional";
 import { EagerPoll } from "./common/variable";
 import { ConfigManager } from "src/core/config/configmanager";
-import { DefaultKVConfigValues } from "src/core/config/kvconfig";
 import { attachHorizontalScroll, followFocusedClass } from "./common/scroll";
 
 const WORKSPACES_MAX_WIDTH = 70;
@@ -81,12 +80,9 @@ export function Workspaces() {
             bind(configReloaded),
         ],
         (natural, ...argv: any[]) => {
-            const compactMode = ConfigManager.instace()
-                .config.get()
-                .apply(config => config.compactMode)
-                .getOr(DefaultKVConfigValues.COMPACT_MODE);
+            const { compactWorkspaces } = ConfigManager.instace().settings();
 
-            return compactMode ? Math.min(natural, WORKSPACES_MAX_WIDTH) : natural;
+            return compactWorkspaces ? Math.min(natural, WORKSPACES_MAX_WIDTH) : natural;
         }
     );
     const scrollV = new Variable<Optional<Gtk.ScrolledWindow>>(Optional.none());

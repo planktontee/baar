@@ -102,6 +102,7 @@ export class LockedConfigLoader<T> extends DefaultConfigLoader<T> {
 
 export class ConfigManager {
     private static logger = Logger.get(this);
+    private static readonly DEFAULT_SETTINGS = new KVConfig({});
     private static INSTANCE = new ConfigManager();
 
     readonly config: LockedConfigLoader<KVConfig>;
@@ -112,6 +113,11 @@ export class ConfigManager {
 
     public static instace(): ConfigManager {
         return this.INSTANCE;
+    }
+
+    // Snapshot of the current config, or defaults if not loaded yet. Call at point of use, reloads replace it
+    public settings(): KVConfig {
+        return this.config.get().getOr(ConfigManager.DEFAULT_SETTINGS);
     }
 
     private constructor(

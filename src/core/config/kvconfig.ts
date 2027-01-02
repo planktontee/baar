@@ -36,9 +36,10 @@ export class KVConfigParser extends ConfigParser<[string, string], [string, stri
 export const POWER_MENU_SYSTEMD: string = "systemctl";
 export const POWER_MENU_LOGINCTL: string = "loginctl";
 
-export class DefaultKVConfigValues {
+class DefaultKVConfigValues {
     public static readonly TASKBAR_MAX_LENGTH = 20;
     public static readonly COMPACT_MODE = false;
+    public static readonly COMPACT_WORKSPACES = false;
     public static readonly SHOW_POWER = false;
     public static readonly POWER_MANAGER = POWER_MENU_LOGINCTL;
 }
@@ -47,10 +48,11 @@ export class DefaultKVConfigValues {
 export class KVConfig {
     private static logger = Logger.get(KVConfig);
 
-    public readonly taskbarMaxLength = DefaultKVConfigValues.TASKBAR_MAX_LENGTH;
-    public readonly compactMode = DefaultKVConfigValues.COMPACT_MODE;
-    public readonly showPower = DefaultKVConfigValues.SHOW_POWER;
-    public readonly powerManager = DefaultKVConfigValues.POWER_MANAGER;
+    public readonly taskbarMaxLength: number = DefaultKVConfigValues.TASKBAR_MAX_LENGTH;
+    public readonly compactMode: boolean = DefaultKVConfigValues.COMPACT_MODE;
+    public readonly compactWorkspaces: boolean = DefaultKVConfigValues.COMPACT_WORKSPACES;
+    public readonly showPower: boolean = DefaultKVConfigValues.SHOW_POWER;
+    public readonly powerManager: string = DefaultKVConfigValues.POWER_MANAGER;
 
     private parseType<T extends string | number | boolean>(key: string, value?: T, defaultValue?: T): T | undefined {
         if (value === "false") {
@@ -59,8 +61,9 @@ export class KVConfig {
         if (value === "true") {
             return true as T;
         }
-        if (typeof key === "number") {
-            return Number(value) as T;
+        if (typeof defaultValue === "number") {
+            const parsed = Number(value);
+            return (Number.isNaN(parsed) ? defaultValue : parsed) as T;
         } else {
             if (key === "powerManager") {
                 if (value !== POWER_MENU_SYSTEMD && value !== POWER_MENU_LOGINCTL) {
@@ -80,6 +83,12 @@ export class KVConfig {
                 (this as any)[key] = this.parseType(key, value, defaultValue);
             }
         });
+
+        // When not set explicitly, compactWorkspaces follows compactMode
+        if (!("compactWorkspaces" in data)) {
+            this.compactWorkspaces = this.compactMode;
+        }
+
         Object.freeze(this);
     }
 }

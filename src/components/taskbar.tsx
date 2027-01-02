@@ -7,7 +7,6 @@ import { hyprlandSynced } from "src/core/hyprlandsync";
 import { toSubscript } from "src/core/symbols";
 import { attachHorizontalScroll, followFocusedClass } from "./common/scroll";
 import { SymbolConfig } from "src/core/config/symbolconfig";
-import { DefaultKVConfigValues } from "src/core/config/kvconfig";
 import { ConfigManager } from "src/core/config/configmanager";
 import { Logger } from "src/core/lang/log";
 import { EagerPoll } from "./common/variable";
@@ -59,10 +58,7 @@ function setTitle(label: Astal.Label, client: AstalHyprland.Client) {
         .apply(replacer => replacer.replace(client))
         .getOr(client.title);
 
-    const maxLenght = ConfigManager.instace()
-        .config.get()
-        .apply(config => config.taskbarMaxLength)
-        .getOr(DefaultKVConfigValues.TASKBAR_MAX_LENGTH);
+    const { taskbarMaxLength: maxLenght } = ConfigManager.instace().settings();
 
     if (title.length <= maxLenght) {
         label.label = title;

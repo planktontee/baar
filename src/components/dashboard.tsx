@@ -2,7 +2,6 @@ import { Gio, Variable, bind } from "astal";
 import { Gtk, Gdk, Astal } from "astal/gtk3";
 import { ConfigManager } from "src/core/config/configmanager";
 import { PollerLabel, CPU_POLLER, GPU_POLLER, RAM_POLLER, COMPACT_POLLER_USAGE, COMPACT_POLLER_TEMP, POWER_POLLER, POWER_TOOLTIP_POLLER } from "./pollerlabel";
-import { DefaultKVConfigValues, KVConfig } from "src/core/config/kvconfig";
 import { Logger } from "src/core/lang/log";
 
 export const Dashboard = (): Gtk.Widget => {
@@ -18,15 +17,7 @@ export const Dashboard = (): Gtk.Widget => {
             bind(configReloaded),
         ],
         (showUsage, ...argv: any[]) => {
-            const compactMode = ConfigManager.instace()
-                .config.get()
-                .apply(config => config.compactMode)
-                .getOr(DefaultKVConfigValues.COMPACT_MODE)
-
-            const showPowerUsage = ConfigManager.instace()
-                .config.get()
-                .apply(config => config.showPower)
-                .getOr(DefaultKVConfigValues.SHOW_POWER);
+            const { compactMode, showPower: showPowerUsage } = ConfigManager.instace().settings();
 
             if (compactMode) {
                 const compactPoller = (() => {

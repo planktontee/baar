@@ -5,7 +5,6 @@ import { RamPoller } from "./stats/ram";
 import { PowerPoller, PowerStats } from "./stats/power";
 import { Optional } from "src/core/matcher/optional";
 import { ConfigManager } from "src/core/config/configmanager";
-import { DefaultKVConfigValues } from "src/core/config/kvconfig";
 
 interface PollerLabelProps {
     readonly symbol?: string;
@@ -134,7 +133,7 @@ export const COMPACT_POLLER_TEMP = bind(Variable.derive(
 ));
 
 export function dashboardLoaded(): boolean {
-    const showPower = ConfigManager.instace().config.get().apply(c => c.showPower).getOr(DefaultKVConfigValues.SHOW_POWER);
+    const { showPower } = ConfigManager.instace().settings();
     return (
         CPU_POLLER.get() !== "" &&
         GPU_POLLER.get() !== "" &&
