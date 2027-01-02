@@ -130,8 +130,8 @@ export class SymbolConfigParser extends ConfigParser<SymbolConfigRecord, SymbolT
     }
 
     @Measured(SymbolConfigParser.logger.debug)
-    public parse(content: Optional<string>): Promise<SymbolTranslator[]> {
-        return super.parse(content);
+    public parse(...contents: Optional<string>[]): Promise<SymbolTranslator[]> {
+        return super.parse(...contents);
     }
 }
 

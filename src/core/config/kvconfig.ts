@@ -28,8 +28,8 @@ export class KVConfigParser extends ConfigParser<[string, string], [string, stri
     }
 
     @Measured(KVConfigParser.logger.debug)
-    public async parse(content: Optional<string>): Promise<Readonly<Record<string, string>>> {
-        return super.parse(content);
+    public async parse(...contents: Optional<string>[]): Promise<Readonly<Record<string, string>>> {
+        return super.parse(...contents);
     }
 }
 

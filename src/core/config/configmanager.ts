@@ -122,6 +122,7 @@ export class ConfigManager {
 
     private constructor(
         private readonly configPath = CONFIG_FILE,
+        private readonly hostConfigPath = HOST_CONFIG_FILE,
         private readonly symbolsPath = `${GLib.get_user_config_dir()}/baar/symbols`,
         private readonly replacerPath = `${GLib.get_user_config_dir()}/baar/replacer`,
         private monitors: Optional<Record<string, Gio.FileMonitor>> = Optional.none()
@@ -132,7 +133,8 @@ export class ConfigManager {
                 null,
                 KVConfig,
                 new KVConfigParser(),
-                this.configPath
+                this.configPath,
+                this.hostConfigPath
             )
         );
 
@@ -159,6 +161,11 @@ export class ConfigManager {
         this.fileManager = new FileManager([
             {
                 path: configPath,
+                callback: (file, event) =>
+                    ConfigHelper.defaultHandler(this.config.syncLoad.bind(this.config), file, event),
+            },
+            {
+                path: hostConfigPath,
                 callback: (file, event) =>
                     ConfigHelper.defaultHandler(this.config.syncLoad.bind(this.config), file, event),
             },
@@ -228,6 +235,7 @@ export class ConfigSetup {
     private static ensureDirectory(path: string): void {
         ConfigSetup.logger.debug(`CONFIG_DIR - ${CONFIG_DIR}`);
         ConfigSetup.logger.debug(`CONFIG_FILE - ${CONFIG_FILE}`);
+        ConfigSetup.logger.debug(`HOST_CONFIG_FILE - ${HOST_CONFIG_FILE}`);
         ConfigSetup.logger.debug(`TMP - ${TMP}`);
         ConfigSetup.logger.debug(`USER - ${USER}`);
         ConfigSetup.logger.debug(`SRC_DIR - ${SRC_DIR}`);

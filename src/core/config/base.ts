@@ -26,7 +26,12 @@ export abstract class ConfigParser<R, T, U> {
         readonly configAggregator: ConfigAggregator<T, U>
     ) {}
 
-    public async parse(content: Optional<string>): Promise<U> {
+    // Records are aggregated in the order contents are given
+    public async parse(...contents: Optional<string>[]): Promise<U> {
+        return this.configAggregator.aggregate(contents.flatMap(content => this.parseRecords(content)));
+    }
+
+    private parseRecords(content: Optional<string>): T[] {
         const results: T[] = [];
         if (content.isSome()) {
             const lines = content.unwrap().split("\n");
@@ -55,16 +60,16 @@ export abstract class ConfigParser<R, T, U> {
                 }
             }
         }
-        return this.configAggregator.aggregate(results);
+        return results;
     }
 }
 
 export async function readConfigFile<C, U>(
     that: new (data: U) => C,
     configParser: ConfigParser<any, any, U>,
-    path: string
+    ...paths: string[]
 ): Promise<C> {
-    return ConfigHelper.readConfigFile(path)
-        .then(content => configParser.parse(content))
+    return Promise.all(paths.map(path => ConfigHelper.readConfigFile(path)))
+        .then(contents => configParser.parse(...contents))
         .then(partialConfig => new that(partialConfig));
 }

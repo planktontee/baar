@@ -1,7 +1,7 @@
-import { Gio, readFileAsync } from "astal";
+import { Gio, GLib, readFileAsync } from "astal";
 import { Logger } from "../lang/log";
 import { Measured } from "../lang/timer";
-import { Err } from "../matcher/base";
+import { Err, Ok } from "../matcher/base";
 import { Resultify } from "../matcher/helpers";
 import { Optional } from "../matcher/optional";
 import { RegexBuilder } from "../regex";
@@ -82,11 +82,20 @@ export class ConfigHelper {
 
     @Measured(ConfigHelper.logger.debug)
     public static async readConfigFile(path: string): Promise<Optional<string>> {
+        if (!GLib.file_test(path, GLib.FileTest.EXISTS)) {
+            ConfigHelper.logger.info(`Config not found, skipping: ${path}`);
+            return Optional.none();
+        }
+
         return Resultify.promise(readFileAsync(path)).then(filled =>
             Optional.from(
                 filled
+                    .apply(content => {
+                        ConfigHelper.logger.info(`Read config: ${path}`);
+                        return Ok.of(content);
+                    })
                     .or<undefined>(e => {
-                        ConfigHelper.logger.debug("Failed to read config file, using defaults", e);
+                        ConfigHelper.logger.warn(`Config could not be read, skipping: ${path}`, e);
                         return Err.of(undefined);
                     })
                     .collect()

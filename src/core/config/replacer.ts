@@ -123,8 +123,8 @@ export class ReplacerConfigParser extends ConfigParser<ReplaceConfigRecord, Repl
     }
 
     @Measured(ReplacerConfigParser.logger.debug)
-    public parse(content: Optional<string>): Promise<Replacer[]> {
-        return super.parse(content);
+    public parse(...contents: Optional<string>[]): Promise<Replacer[]> {
+        return super.parse(...contents);
     }
 }
 
